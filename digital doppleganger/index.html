@@ -1,0 +1,511 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#09090d">
+
+  <title>Digital Doppelgänger | Life Simulator</title>
+  <meta name="description" content="Simulate your goals, habits, skills and future progress with Digital Doppelgänger.">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+
+  <!-- Chart.js: interactive charts -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <!-- Lucide: icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+
+<body>
+  <div class="app-shell">
+
+    <!-- SIDEBAR -->
+    <aside class="sidebar" id="sidebar">
+      <div class="brand">
+        <div class="brand-icon">D</div>
+        <div>
+          <div class="brand-name">Doppelgänger</div>
+          <div class="brand-sub">LIFE SIMULATOR</div>
+        </div>
+      </div>
+
+      <div class="nav-label">WORKSPACE</div>
+
+      <nav class="navigation">
+        <button class="nav-item active" data-page="dashboard">
+          <i data-lucide="layout-dashboard"></i>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-page="simulator">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>Life Simulator</span>
+        </button>
+
+        <button class="nav-item" data-page="goals">
+          <i data-lucide="target"></i>
+          <span>My Goals</span>
+        </button>
+
+        <button class="nav-item" data-page="habits">
+          <i data-lucide="calendar-check"></i>
+          <span>Habit Tracker</span>
+        </button>
+
+        <button class="nav-item" data-page="finance">
+          <i data-lucide="wallet"></i>
+          <span>Finance Simulator</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-bottom">
+        <div class="sidebar-tip">
+          <div class="tip-icon"><i data-lucide="sparkles"></i></div>
+          <strong>Your future is built daily.</strong>
+          <p>Small actions. Long-term impact.</p>
+        </div>
+
+        <button class="nav-item" id="reset-data">
+          <i data-lucide="refresh-ccw"></i>
+          <span>Restore demo data</span>
+        </button>
+
+        <div class="profile">
+          <div class="avatar">D</div>
+          <div class="profile-info">
+            <strong id="profile-name">Demo User</strong>
+            <span>Personal workspace</span>
+          </div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- MAIN -->
+    <main class="main-area">
+
+      <header class="topbar">
+        <button class="icon-button mobile-menu" id="menu-toggle" aria-label="Toggle navigation">
+          <i data-lucide="menu"></i>
+        </button>
+
+        <div class="breadcrumb">
+          <span>Workspace</span>
+          <span class="breadcrumb-divider">/</span>
+          <strong id="page-title">Dashboard</strong>
+        </div>
+
+        <div class="topbar-right">
+          <button class="icon-button" id="export-data" title="Export data">
+            <i data-lucide="download"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- DASHBOARD -->
+      <section class="page active" id="page-dashboard">
+
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">YOUR PERSONAL FUTURE LAB</p>
+            <h1>Welcome back, <span id="welcome-name">Dreamer</span>.</h1>
+            <p class="page-description">
+              Your future is not fixed. Explore what your daily choices could create.
+            </p>
+          </div>
+
+          <button class="primary-button" data-open-page="simulator">
+            <i data-lucide="sparkles"></i>
+            Run simulation
+          </button>
+        </div>
+
+        <div class="metrics-grid">
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span>Life Progress</span>
+              <div class="metric-icon pink"><i data-lucide="activity"></i></div>
+            </div>
+            <div class="metric-value"><span id="life-score">0</span><small>/100</small></div>
+            <div class="progress-track">
+              <div class="progress-fill pink-fill" id="life-score-bar"></div>
+            </div>
+            <p class="metric-note">Based on your current goals and habits</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span>Learning / Week</span>
+              <div class="metric-icon purple"><i data-lucide="book-open"></i></div>
+            </div>
+            <div class="metric-value"><span id="weekly-hours">0</span><small>hrs</small></div>
+            <p class="metric-note">Estimated from your current routine</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span>Habit Consistency</span>
+              <div class="metric-icon green"><i data-lucide="check-circle"></i></div>
+            </div>
+            <div class="metric-value"><span id="habit-consistency">0</span><small>%</small></div>
+            <div class="progress-track">
+              <div class="progress-fill green-fill" id="habit-bar"></div>
+            </div>
+            <p class="metric-note">Based on today's habits</p>
+          </article>
+
+          <article class="metric-card">
+            <div class="metric-top">
+              <span>Active Goals</span>
+              <div class="metric-icon orange"><i data-lucide="flag"></i></div>
+            </div>
+            <div class="metric-value" id="active-goals">0</div>
+            <p class="metric-note">Goals currently in progress</p>
+          </article>
+        </div>
+
+        <div class="dashboard-grid">
+          <article class="panel chart-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Future Skill Projection</h2>
+                <p>Simulated growth over the next 12 months</p>
+              </div>
+              <span class="chart-tag">12 MONTHS</span>
+            </div>
+            <div class="chart-container">
+              <canvas id="dashboard-chart"></canvas>
+            </div>
+          </article>
+
+          <article class="panel insight-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Personal Insights</h2>
+                <p>Generated from your current data</p>
+              </div>
+              <i data-lucide="sparkles" class="pink-text"></i>
+            </div>
+            <div id="insights-list" class="insights-list"></div>
+          </article>
+        </div>
+
+        <div class="dashboard-grid lower-grid">
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Your Goals</h2>
+                <p>Keep moving toward your milestones</p>
+              </div>
+              <button class="text-button" data-open-page="goals">View all →</button>
+            </div>
+            <div id="dashboard-goals" class="goal-list"></div>
+          </article>
+
+          <article class="panel">
+            <div class="panel-header">
+              <div>
+                <h2>Today's Habits</h2>
+                <p>Small wins add up</p>
+              </div>
+              <button class="text-button" data-open-page="habits">View all →</button>
+            </div>
+            <div id="dashboard-habits" class="habit-list"></div>
+          </article>
+        </div>
+      </section>
+
+      <!-- SIMULATOR -->
+      <section class="page" id="page-simulator">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">EXPLORE DIFFERENT FUTURES</p>
+            <h1>Life Simulator</h1>
+            <p class="page-description">Change your routine and see how the projections respond.</p>
+          </div>
+        </div>
+
+        <div class="simulator-grid">
+          <article class="panel control-panel">
+            <div class="panel-header">
+              <div>
+                <h2>Your Inputs</h2>
+                <p>Adjust your hypothetical routine</p>
+              </div>
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="sim-hours">Daily learning hours</label>
+                <span id="hours-output">2 hrs</span>
+              </div>
+              <input type="range" id="sim-hours" min="0" max="16" step="0.5" value="2">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="sim-consistency">Consistency</label>
+                <span id="consistency-output">60%</span>
+              </div>
+              <input type="range" id="sim-consistency" min="0" max="100" value="60">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="sim-days">Practice days per week</label>
+                <span id="days-output">5 days</span>
+              </div>
+              <input type="range" id="sim-days" min="1" max="7" value="5">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="sim-skill">Starting skill level</label>
+                <span id="skill-output">20/100</span>
+              </div>
+              <input type="range" id="sim-skill" min="0" max="100" value="20">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="sim-distraction">Daily distraction hours</label>
+                <span id="distraction-output">3 hrs</span>
+              </div>
+              <input type="range" id="sim-distraction" min="0" max="12" value="3">
+            </div>
+
+            <div class="control-group">
+              <div class="control-label">
+                <label for="sim-months">Simulation duration</label>
+                <span id="months-output">12 months</span>
+              </div>
+              <input type="range" id="sim-months" min="1" max="60" value="12">
+            </div>
+
+            <button class="secondary-button full-width" id="reset-simulation">
+              Reset simulation inputs
+            </button>
+          </article>
+
+          <div class="simulator-results">
+            <div class="result-grid">
+              <article class="metric-card">
+                <span class="metric-label">Projected Learning Hours</span>
+                <div class="metric-value" id="projected-hours">0</div>
+                <p class="metric-note">Over selected timeline</p>
+              </article>
+
+              <article class="metric-card">
+                <span class="metric-label">Projected Skill</span>
+                <div class="metric-value"><span id="projected-skill">0</span><small>/100</small></div>
+                <p class="metric-note">Mathematical simulation</p>
+              </article>
+
+              <article class="metric-card">
+                <span class="metric-label">Time Reclaimed</span>
+                <div class="metric-value"><span id="reclaimed-hours">0</span><small>hrs</small></div>
+                <p class="metric-note">Over selected timeline</p>
+              </article>
+
+              <article class="metric-card">
+                <span class="metric-label">Milestone</span>
+                <div class="metric-value milestone-value" id="milestone-result">—</div>
+                <p class="metric-note">Estimated progress milestone</p>
+              </article>
+            </div>
+
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Scenario Comparison</h2>
+                  <p>Current routine vs balanced vs high discipline</p>
+                </div>
+              </div>
+              <div class="chart-container large-chart">
+                <canvas id="scenario-chart"></canvas>
+              </div>
+            </article>
+
+            <article class="panel">
+              <div class="panel-header">
+                <div>
+                  <h2>Scenario Breakdown</h2>
+                  <p>Calculated from your selected inputs</p>
+                </div>
+              </div>
+              <div class="table-wrap">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Scenario</th>
+                      <th>Hours</th>
+                      <th>Skill</th>
+                      <th>Consistency</th>
+                    </tr>
+                  </thead>
+                  <tbody id="scenario-table"></tbody>
+                </table>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- GOALS -->
+      <section class="page" id="page-goals">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">MAKE YOUR GOALS VISIBLE</p>
+            <h1>My Goals</h1>
+            <p class="page-description">Turn ambitions into measurable milestones.</p>
+          </div>
+          <button class="primary-button" id="add-goal">
+            <i data-lucide="plus"></i>
+            Add goal
+          </button>
+        </div>
+
+        <div class="filter-row">
+          <button class="filter-button active" data-filter="all">All</button>
+          <button class="filter-button" data-filter="active">Active</button>
+          <button class="filter-button" data-filter="completed">Completed</button>
+        </div>
+
+        <div id="goals-container" class="goals-grid"></div>
+      </section>
+
+      <!-- HABITS -->
+      <section class="page" id="page-habits">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">CONSISTENCY OVER PERFECTION</p>
+            <h1>Habit Tracker</h1>
+            <p class="page-description">Track the actions that support your future.</p>
+          </div>
+          <button class="primary-button" id="add-habit">
+            <i data-lucide="plus"></i>
+            Add habit
+          </button>
+        </div>
+
+        <div class="habit-summary-grid">
+          <article class="metric-card">
+            <span class="metric-label">Today's Completion</span>
+            <div class="metric-value"><span id="today-habit-rate">0</span><small>%</small></div>
+          </article>
+          <article class="metric-card">
+            <span class="metric-label">Habits Completed</span>
+            <div class="metric-value" id="today-habit-count">0/0</div>
+          </article>
+        </div>
+
+        <article class="panel">
+          <div class="panel-header">
+            <div>
+              <h2>Today's Habits</h2>
+              <p>Tap the circle when you complete a habit.</p>
+            </div>
+          </div>
+          <div id="habits-container" class="habit-list"></div>
+        </article>
+      </section>
+
+      <!-- FINANCE -->
+      <section class="page" id="page-finance">
+        <div class="page-heading">
+          <div>
+            <p class="eyebrow">YOUR MONEY, YOUR PLAN</p>
+            <h1>Finance Simulator</h1>
+            <p class="page-description">Explore how different savings habits change your financial goals.</p>
+          </div>
+        </div>
+
+        <div class="finance-grid">
+          <article class="panel control-panel">
+            <div class="panel-header">
+              <h2>Your Finances</h2>
+            </div>
+
+            <label class="form-label" for="finance-savings">Current savings (₹)</label>
+            <input class="form-input" type="number" id="finance-savings" min="0" value="5000">
+
+            <label class="form-label" for="finance-income">Monthly income (₹)</label>
+            <input class="form-input" type="number" id="finance-income" min="0" value="10000">
+
+            <label class="form-label" for="finance-expenses">Monthly expenses (₹)</label>
+            <input class="form-input" type="number" id="finance-expenses" min="0" value="7000">
+
+            <label class="form-label" for="finance-target">Savings goal (₹)</label>
+            <input class="form-input" type="number" id="finance-target" min="0" value="50000">
+
+            <label class="form-label" for="finance-months">Timeline (months)</label>
+            <input class="form-input" type="number" id="finance-months" min="1" max="120" value="12">
+          </article>
+
+          <div class="finance-results">
+            <div class="result-grid">
+              <article class="metric-card">
+                <span class="metric-label">Monthly Savings</span>
+                <div class="metric-value" id="monthly-saving">₹0</div>
+              </article>
+              <article class="metric-card">
+                <span class="metric-label">Projected Savings</span>
+                <div class="metric-value" id="future-saving">₹0</div>
+              </article>
+              <article class="metric-card">
+                <span class="metric-label">Savings Rate</span>
+                <div class="metric-value"><span id="saving-rate">0</span><small>%</small></div>
+              </article>
+              <article class="metric-card">
+                <span class="metric-label">Goal Status</span>
+                <div class="metric-value milestone-value" id="finance-status">—</div>
+              </article>
+            </div>
+
+            <article class="panel chart-panel">
+              <div class="panel-header">
+                <h2>Savings Projection</h2>
+              </div>
+              <div class="chart-container large-chart">
+                <canvas id="finance-chart"></canvas>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <footer class="footer">
+        <span>Digital Doppelgänger</span>
+        <span>Simulation, not prediction. Your future is yours to shape.</span>
+      </footer>
+    </main>
+  </div>
+
+  <!-- MODAL -->
+  <div class="modal-overlay hidden" id="modal-overlay">
+    <div class="modal" role="dialog" aria-modal="true">
+      <div class="modal-header">
+        <h2 id="modal-title">Add Goal</h2>
+        <button class="icon-button" id="modal-close" aria-label="Close modal">
+          <i data-lucide="x"></i>
+        </button>
+      </div>
+      <form id="modal-form"></form>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <!-- App scripts: load data and functions before main app -->
+  <script src="data.js"></script>
+  <script src="simulator.js"></script>
+  <script src="script.js?v=2"></script>
+</body>
+</html>
